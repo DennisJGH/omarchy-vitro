@@ -1,0 +1,117 @@
+#!/bin/bash
+# vitro-dialogs: Vitro's alert in place of Omarchy's confirmation pop-up.
+#
+#   vitro-dialogs on       Make a copy of every Omarchy plugin that shows a
+#                          confirmation pop-up, with Vitro's alert in it
+#   vitro-dialogs off      Remove those copies. Omarchy's own plugins come back
+#   vitro-dialogs update   Make the copies again from Omarchy's current plugins
+#                          (runs after every Omarchy update)
+#   vitro-dialogs          Show on or off
+#
+# Omarchy keeps the pop-up in one shared file that a plugin cannot replace, so
+# each plugin that uses it needs a copy. A copy differs from the original only
+# in the name of the pop-up, and `update` makes it again from the original, so
+# it never falls behind. A plugin you cloned yourself is left alone.
+
+set -euo pipefail
+
+theme_dir=$(dirname "$(dirname "$(readlink -f "$0")")")
+plugins_dir="$HOME/.config/omarchy/plugins"
+state_file="${XDG_STATE_HOME:-$HOME/.local/state}/vitro/dialogs"
+alert="$theme_dir/sources/MacAlert.qml"
+user=${USER:-$(id -un)}
+
+uses_dialog() {
+  grep -rqsE '^\s*ConfirmDialog \{' --include='*.qml' "$1"
+}
+
+is_ours() {
+  [[ "$(jq -r '.omarchy.vitroDialogs // false' "$1/manifest.json" 2>/dev/null)" == true ]]
+}
+
+# Build the copy next to the plugins folder and swap it in only when it differs.
+rebuild() {
+  local source=$1 target=$2 kept stage
+  kept=$(jq '{id, name, omarchy}' "$target/manifest.json")
+  stage=$(mktemp -d "$plugins_dir/.vitro.XXXXXX")
+  cp -aL "$source/." "$stage/"
+  jq --argjson kept "$kept" '
+    .id = $kept.id
+    | .name = $kept.name
+    | (if (.barWidget | type) == "object" then .barWidget.displayName = $kept.name else . end)
+    | .omarchy = ((if (.omarchy | type) == "object" then .omarchy else {} end) + $kept.omarchy + {vitroDialogs: true})
+    | del(.omarchy.clonePaths)
+  ' "$source/manifest.json" >"$stage/manifest.json"
+  grep -rlE '^\s*ConfirmDialog \{' --include='*.qml' "$stage" |
+    xargs -r -d '\n' sed -i -E 's/^(\s*)ConfirmDialog \{/\1MacAlert {/'
+  cp "$alert" "$stage/MacAlert.qml"
+  # An import of a neighbor folder ("../panels/tailscale") has no neighbor here,
+  # so it points at Omarchy's own folder instead.
+  grep -rlE '^\s*import\s+"\.\./' --include='*.qml' "$stage" |
+    xargs -r -d '\n' sed -i -E "s|^(\s*import\s+\")\.\./|\1file:$(dirname "$source")/|"
+  if diff -rq "$stage" "$target" >/dev/null; then
+    rm -rf "$stage"
+    return 1
+  fi
+  rm -rf "$target"
+  mv "$stage" "$target"
+}
+
+apply() {
+  local changed=false id source manifest target
+  while IFS=$'\t' read -r id source manifest; do
+    [[ ${manifest##*/} == manifest.json ]] || continue
+    uses_dialog "$source" || continue
+    target="$plugins_dir/$user.${id#omarchy.}"
+    if [[ -d $target ]]; then
+      is_ours "$target" || continue
+    else
+      omarchy plugin clone "$id" >/dev/null
+    fi
+    if rebuild "$source" "$target"; then
+      changed=true
+    fi
+  done < <(omarchy-plugin-catalog | jq -r '.[] | select(.firstParty) | [.id, .sourceDir, .manifestPath] | @tsv')
+  # The shell reads a plugin's files once, so new files need a restart.
+  if $changed; then
+    omarchy restart shell >/dev/null 2>&1 || true
+  fi
+}
+
+remove() {
+  local dir
+  for dir in "$plugins_dir/$user".*; do
+    [[ -d $dir ]] && is_ours "$dir" || continue
+    omarchy plugin remove "${dir##*/}" --yes >/dev/null
+    # Omarchy keeps a backup of a removed plugin. These copies hold nothing of yours.
+    rm -rf "$plugins_dir/.${dir##*/}.bak."*
+  done
+}
+
+case "${1:-}" in
+  on)
+    mkdir -p "$(dirname "$state_file")"
+    : >"$state_file"
+    apply
+    echo "Dialogs: on"
+    ;;
+  off)
+    rm -f "$state_file"
+    remove
+    echo "Dialogs: off"
+    ;;
+  update)
+    [[ -f $state_file ]] || exit 0
+    apply
+    ;;
+  "")
+    [[ -f $state_file ]] && echo on || echo off
+    ;;
+  -h | --help)
+    sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+    ;;
+  *)
+    sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//' >&2
+    exit 1
+    ;;
+esac

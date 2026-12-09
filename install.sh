@@ -2,7 +2,7 @@
 # Install the Vitro theme for Omarchy. Run it again to update.
 #
 #   ./install.sh             Theme, `vitro` command, hooks, menu rows, icon service
-#   ./install.sh --plugins   The same, plus the Vitro dock and launcher
+#   ./install.sh --plugins   The same, plus the Vitro dock, launcher and alerts
 
 set -euo pipefail
 
@@ -56,11 +56,13 @@ if [[ $appearance == light ]]; then
 fi
 
 # --- commands and hooks --------------------------------------------------------
-mkdir -p "$cfg/bin" "$cfg/hooks/theme-set.d" "$cfg/hooks/font-set.d"
+mkdir -p "$cfg/bin" "$cfg/hooks/theme-set.d" "$cfg/hooks/font-set.d" "$cfg/hooks/post-update.d"
 ln -sfn "$theme/bin/vitro" "$cfg/bin/vitro"
 ln -sfn "$theme/bin/vitro-about" "$cfg/bin/vitro-about"
 install -m 755 "$theme/vitro-hook.sh" "$cfg/hooks/theme-set.d/vitro-hook.sh"
 install -m 755 "$theme/vitro-hook.sh" "$cfg/hooks/font-set.d/vitro-hook.sh"
+printf '#!/bin/bash\nexec "$HOME/.config/omarchy/themes/vitro/bin/vitro-dialogs" update\n' >"$cfg/hooks/post-update.d/vitro-dialogs.hook"
+chmod 755 "$cfg/hooks/post-update.d/vitro-dialogs.hook"
 
 # --- menu rows -----------------------------------------------------------------
 python3 -I "$repo/menu/merge-menu.py" add "$repo/menu/vitro-menu.jsonc" "$cfg/extensions/omarchy-menu.jsonc"
@@ -80,6 +82,10 @@ install_plugin() {
     omarchy plugin clone "omarchy.$name" >/dev/null
   fi
   cp -a "$repo/plugins/$name/." "$dir/"
+  cp "$repo/sources/MacAlert.qml" "$dir/MacAlert.qml"
+  # This copy now holds Vitro's own files, so `vitro dialogs` must not rebuild it.
+  jq 'del(.omarchy.vitroDialogs)' "$dir/manifest.json" >"$dir/manifest.json.tmp"
+  mv "$dir/manifest.json.tmp" "$dir/manifest.json"
 }
 
 if $with_plugins; then
@@ -92,6 +98,7 @@ if $with_plugins; then
     "$manifest" >"$manifest.tmp"
   mv "$manifest.tmp" "$manifest"
   omarchy restart shell >/dev/null 2>&1 || true
+  "$theme/bin/vitro-dialogs" on >/dev/null
 fi
 
 echo "Vitro is installed in $theme"

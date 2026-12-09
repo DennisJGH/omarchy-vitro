@@ -19,6 +19,8 @@
 #   vitro icons mono            One-color icons that follow light or dark mode
 #   vitro icons color           Each app's own icon in the Vitro shape (default)
 #   vitro icons refresh         Rebuild the icons now (after a theme or app change)
+#   vitro dialogs on            Vitro's alert for every confirmation pop-up
+#   vitro dialogs off           Omarchy's own confirmation pop-up again
 
 set -euo pipefail
 
@@ -29,7 +31,7 @@ begin="# >>> vitro glass (written by vitro, do not edit this block)"
 end="# <<< vitro glass"
 
 usage() {
-  sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 current_level() {
@@ -204,6 +206,9 @@ case "${1:-}" in
     else
       echo "Saved. Turn the Vitro icons on with: vitro icons on"
     fi
+    ;;
+  dialogs)
+    exec "$theme_dir/bin/vitro-dialogs" "${@:2}"
     ;;
   apply)
     write_block "$(current_level)"

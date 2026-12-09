@@ -16,8 +16,9 @@ macOS-style look and keeps Omarchy's tiling as it is.
 - **App icons:** every app keeps its own icon and colors, cut to one shared
   rounded shape. A newly installed app gets its icon automatically.
 - **About screen:** `fastfetch` shows a centered summary with the Omarchy logo.
-- **Optional dock and launcher:** a dock with a glass platter and a launcher in
-  the style of Raycast.
+- **Optional dock, launcher and alerts:** a dock with a glass platter, a
+  launcher in the style of Raycast, and a rounded alert for every confirmation
+  pop-up.
 
 ## Requirements
 
@@ -34,7 +35,7 @@ cd omarchy-vitro
 omarchy theme set Vitro
 ```
 
-To also install the dock and the launcher:
+To also install the dock, the launcher and the alerts:
 
 ```bash
 ./install.sh --plugins
@@ -65,6 +66,7 @@ Open the Omarchy menu and go to **Style > Vitro**, or use the `vitro` command:
 | `vitro frost off`, `light`, `medium` or `strong` | Sets how strong the blur behind glass is |
 | `vitro icons on` or `off` | Turns the Vitro app icons on or off |
 | `vitro icons color` or `mono` | Keeps each app's colors, or draws all icons in one color |
+| `vitro dialogs on` or `off` | Uses Vitro's alert, or Omarchy's own pop-up, when a plugin asks you to confirm |
 
 Each command without a value prints the current setting.
 
@@ -90,6 +92,18 @@ omarchy plugin remove "$USER.dock"
 omarchy plugin remove "$USER.menu"
 ```
 
+## Alerts
+
+Omarchy draws its confirmation pop-up, for example "Remove Claude?" in the
+Agents panel, from one shared file that a plugin cannot replace. `vitro dialogs
+on` therefore makes a copy of each Omarchy plugin that shows this pop-up and
+puts Vitro's alert in it. Today these are the Agents panel, the clipboard and
+the image picker.
+
+A copy differs from the original only in the name of the pop-up. After every
+Omarchy update a hook makes the copies again from the new originals, so they do
+not fall behind. `vitro dialogs off` removes the copies.
+
 ## What the installer changes
 
 `install.sh` only writes inside your home folder:
@@ -103,6 +117,12 @@ omarchy plugin remove "$USER.menu"
   Vitro menu rows.
 - `~/.config/systemd/user/vitro-icons.path` and `vitro-icons.service`: a
   service that makes an icon for a newly installed app.
+- `~/.config/omarchy/hooks/post-update.d/vitro-dialogs.hook`: makes the alert
+  copies again after an Omarchy update. It does nothing while the alerts are
+  off.
+
+With `--plugins`, it also adds plugin copies named `<your-user>.<plugin>` in
+`~/.config/omarchy/plugins/`.
 
 ## Uninstall
 

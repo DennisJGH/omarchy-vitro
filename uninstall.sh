@@ -23,6 +23,7 @@ rm -f "$HOME/.config/systemd/user/vitro-icons.path" "$HOME/.config/systemd/user/
 systemctl --user daemon-reload
 
 if [[ -x $theme/bin/vitro ]]; then
+  "$theme/bin/vitro-dialogs" off >/dev/null || true
   "$theme/bin/vitro" clear || true
   python3 -I "$theme/bin/vitro-autoicons.py" --restore >/dev/null 2>&1 || true
 fi
@@ -35,6 +36,7 @@ fi
 
 rm -f "$cfg/bin/vitro" "$cfg/bin/vitro-about" \
   "$cfg/hooks/theme-set.d/vitro-hook.sh" "$cfg/hooks/font-set.d/vitro-hook.sh" \
+  "$cfg/hooks/post-update.d/vitro-dialogs.hook" \
   "$HOME/.config/fontconfig/conf.d/60-vitro-shell-font.conf"
 rm -rf "$theme" "$cfg/icons/vitro" "$state" "$HOME/.cache/vitro-icons"
 

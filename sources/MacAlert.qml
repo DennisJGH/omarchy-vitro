@@ -21,6 +21,11 @@ Item {
   property color accent: Commons.Color.accent
   property color destructive: Commons.Color.urgent
   property string fontFamily: Style.font.menuFamily
+  // Omarchy's ConfirmDialog has these too. Plugins set them, the alert does not use them.
+  property color scrim: "transparent"
+  property color selectedBackground: "transparent"
+  property color selectedText: accent
+  property int cornerRadius: Style.cornerRadius
 
   // The card sits on glass that cannot blur it a second time, so it is solid.
   readonly property color cardColor: Qt.rgba(background.r, background.g, background.b, 1)
