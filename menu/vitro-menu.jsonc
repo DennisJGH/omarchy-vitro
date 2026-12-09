@@ -1,0 +1,20 @@
+// Vitro settings for the Omarchy menu (Style > Vitro). install.sh adds these
+// rows to ~/.config/omarchy/extensions/omarchy-menu.jsonc.
+{
+  "appearance.vitro": {"icon": "󰏘", "label": "Vitro", "when": "[[ $(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null) == vitro ]]", "description": "Light or dark, see-through windows and frosting", "aliases": ["vitro"]},
+  "appearance.vitro.appearance": {"icon": "󰖔", "label": "Appearance"},
+  "appearance.vitro.appearance.dark": {"icon": "󰖔", "label": "Dark", "checked": "[[ $(vitro appearance) == dark ]]", "action": "vitro appearance dark"},
+  "appearance.vitro.appearance.light": {"icon": "󰖨", "label": "Light", "checked": "[[ $(vitro appearance) == light ]]", "action": "vitro appearance light"},
+  "appearance.vitro.transparency": {"icon": "󰠵", "label": "Transparency", "description": "How see-through windows, menus and notifications are"},
+  "appearance.vitro.transparency.off": {"icon": "󰝤", "label": "Solid", "checked": "[[ $(vitro glass) == off ]]", "action": "vitro glass off"},
+  "appearance.vitro.transparency.subtle": {"icon": "󰂵", "label": "Subtle", "checked": "[[ $(vitro glass) == subtle ]]", "action": "vitro glass subtle"},
+  "appearance.vitro.transparency.frosted": {"icon": "󰝣", "label": "Clear", "checked": "[[ $(vitro glass) == frosted ]]", "action": "vitro glass frosted"},
+  "appearance.vitro.frost": {"icon": "󰜗", "label": "Frosting", "description": "How strong the blur behind glass is"},
+  "appearance.vitro.frost.off": {"icon": "󰜗", "label": "Off", "checked": "[[ $(vitro frost) == off ]]", "action": "vitro frost off"},
+  "appearance.vitro.frost.light": {"icon": "󰜗", "label": "Light", "checked": "[[ $(vitro frost) == light ]]", "action": "vitro frost light"},
+  "appearance.vitro.frost.medium": {"icon": "󰜗", "label": "Medium", "checked": "[[ $(vitro frost) == medium ]]", "action": "vitro frost medium"},
+  "appearance.vitro.frost.strong": {"icon": "󰜗", "label": "Strong", "checked": "[[ $(vitro frost) == strong ]]", "action": "vitro frost strong"},
+  "appearance.vitro.icons": {"icon": "󰠱", "label": "App Icons"},
+  "appearance.vitro.icons.color": {"icon": "󰠱", "label": "Original Colors", "checked": "[[ $(vitro icons) == color ]]", "action": "vitro icons color"},
+  "appearance.vitro.icons.mono": {"icon": "󰠱", "label": "One Color", "checked": "[[ $(vitro icons) == mono ]]", "action": "vitro icons mono"}
+}

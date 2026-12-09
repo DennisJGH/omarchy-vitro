@@ -1,0 +1,33 @@
+# Vitro: the macOS light appearance. Apple's system colors (light mode), with
+# the text colors a little deeper so they read well on white.
+mode = "light"
+
+accent = "#007aff"
+selection = "#b3d7ff"
+muted = "#aeaeb2"
+
+background = "#fbfbfd"
+dark_background = "#f2f2f7"
+darker_background = "#e5e5ea"
+lighter_background = "#e8e8ed"
+
+foreground = "#1d1d1f"
+dark_foreground = "#6e6e73"
+light_foreground = "#3a3a3c"
+bright_foreground = "#000000"
+
+red = "#e0352b"
+yellow = "#b78a00"
+orange = "#e07a00"
+green = "#248a3d"
+cyan = "#0a91c4"
+blue = "#007aff"
+magenta = "#a550d8"
+brown = "#8f6f4c"
+
+bright_red = "#ff3b30"
+bright_yellow = "#d4a000"
+bright_green = "#34c759"
+bright_cyan = "#32ade6"
+bright_blue = "#409cff"
+bright_magenta = "#af52de"

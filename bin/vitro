@@ -1,0 +1,221 @@
+#!/bin/bash
+# vitro: settings for the Vitro theme.
+#
+#   vitro appearance            Show the current appearance (dark or light)
+#   vitro appearance dark       Dark menus, bar, windows and apps (default)
+#   vitro appearance light      Light menus, bar, windows and apps
+#   vitro frost                 Show how strong the frosting (blur) is
+#   vitro frost off|light|medium|strong
+#                              Set the frosting behind glass (default: medium)
+#   vitro glass                 Show the current see-through level
+#   vitro glass off             Solid windows, menus, popups and notifications
+#   vitro glass subtle          Slightly see-through, frosted (default)
+#   vitro glass frosted         Clearly see-through, frosted
+#   vitro apply                 Re-apply the saved level (used by the theme hook)
+#   vitro clear                 Remove Vitro's shell overrides (other themes)
+#   vitro icons                 Show the current icon style
+#   vitro icons on              Turn the Vitro app icons on
+#   vitro icons off             Go back to Omarchy's original icons
+#   vitro icons mono            One-color icons that follow light or dark mode
+#   vitro icons color           Each app's own icon in the Vitro shape (default)
+#   vitro icons refresh         Rebuild the icons now (after a theme or app change)
+
+set -euo pipefail
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/vitro"
+glass_file="$state_dir/glass"
+shell_toml="$HOME/.config/omarchy/shell.toml"
+begin="# >>> vitro glass (written by vitro, do not edit this block)"
+end="# <<< vitro glass"
+
+usage() {
+  sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+current_level() {
+  local level=""
+  [[ -r $glass_file ]] && read -r level <"$glass_file" || true
+  [[ $level =~ ^(off|subtle|frosted)$ ]] && echo "$level" || echo "subtle"
+}
+
+# Drop Vitro's block from the machine-level shell.toml, keeping everything else.
+# The file is deleted when nothing else is left in it.
+clear_block() {
+  [[ -f $shell_toml ]] || return 0
+  grep -Fxq "$begin" "$shell_toml" || return 0
+  awk -v b="$begin" -v e="$end" '$0 == b { skip = 1; next } $0 == e { skip = 0; next } !skip' "$shell_toml" >"$shell_toml.tmp"
+  if [[ -z "$(tr -d '[:space:]' <"$shell_toml.tmp")" ]]; then
+    rm -f "$shell_toml" "$shell_toml.tmp"
+  else
+    mv "$shell_toml.tmp" "$shell_toml"
+  fi
+}
+
+# Menus, bar popups, notifications and tooltips follow the same level as the
+# windows. The shell watches this file, so only replace it when content changes.
+write_block() {
+  local level=$1 popup notify menu tip base="" tmp
+  case $level in
+    off) popup=0.97 notify=0.97 menu=0.97 tip=0.98 ;;
+    subtle) popup=0.58 notify=0.60 menu=0.64 tip=0.85 ;;
+    frosted) popup=0.40 notify=0.42 menu=0.46 tip=0.72 ;;
+  esac
+  mkdir -p "$(dirname "$shell_toml")"
+  tmp="$shell_toml.tmp.$$"
+  if [[ -f $shell_toml ]]; then
+    base=$(awk -v b="$begin" -v e="$end" '$0 == b { skip = 1; next } $0 == e { skip = 0; next } !skip' "$shell_toml")
+    while [[ $base == *$'\n' ]]; do base=${base%$'\n'}; done
+  fi
+  {
+    if [[ -n ${base//[[:space:]]/} ]]; then
+      printf '%s\n\n' "$base"
+    fi
+    printf '%s\n[popups]\nbackground-alpha = %s\n[notifications]\nbackground-alpha = %s\n[menu]\nbackground-alpha = %s\n[launcher]\nbackground-alpha = %s\n[tooltip]\nbackground-alpha = %s\n%s\n' \
+      "$begin" "$popup" "$notify" "$menu" "$menu" "$tip" "$end"
+  } >"$tmp"
+  if [[ -f $shell_toml ]] && cmp -s "$tmp" "$shell_toml"; then
+    rm -f "$tmp"
+    return 0
+  fi
+  mv "$tmp" "$shell_toml"
+}
+
+vitro_active() {
+  local theme_file="$HOME/.local/state/omarchy/current/theme.name" name=""
+  if [[ -r $theme_file ]]; then
+    read -r name <"$theme_file" || true
+    [[ $name == "vitro" ]]
+    return
+  fi
+  [[ "$(omarchy theme current 2>/dev/null)" == "Vitro" ]]
+}
+
+theme_dir=$(dirname "$(dirname "$(readlink -f "$0")")")
+bg_link="$HOME/.local/state/omarchy/current/background"
+
+current_appearance() {
+  local mode=""
+  [[ -r $state_dir/appearance ]] && read -r mode <"$state_dir/appearance" || true
+  [[ $mode =~ ^(dark|light)$ ]] && echo "$mode" || echo "dark"
+}
+
+# Each appearance keeps its own last background. These are the first picks.
+default_background() {
+  [[ $1 == light ]] && echo "5-daylight.jpg" || echo "1-dusk.jpg"
+}
+
+case "${1:-}" in
+  appearance)
+    mode="${2:-}"
+    if [[ -z $mode ]]; then
+      current_appearance
+      exit 0
+    fi
+    if [[ ! $mode =~ ^(dark|light)$ ]]; then
+      echo "Appearance must be dark or light." >&2
+      exit 1
+    fi
+    old=$(current_appearance)
+    mkdir -p "$state_dir"
+    if vitro_active; then
+      bg=$(readlink -f "$bg_link" 2>/dev/null || true)
+      [[ -f $bg ]] && basename "$bg" >"$state_dir/background-$old"
+    fi
+    for f in colors.toml shell.toml btop.theme; do
+      cp "$theme_dir/variants/$mode/$f" "$theme_dir/$f"
+    done
+    printf '%s\n' "$mode" >"$state_dir/appearance"
+    if vitro_active; then
+      omarchy theme set Vitro >/dev/null
+      bg=""
+      [[ -r $state_dir/background-$mode ]] && read -r bg <"$state_dir/background-$mode" || true
+      [[ -f $HOME/.local/state/omarchy/current/theme/backgrounds/$bg ]] || bg=$(default_background "$mode")
+      omarchy theme bg set "$HOME/.local/state/omarchy/current/theme/backgrounds/$bg" >/dev/null 2>&1 || true
+      echo "Appearance: $mode"
+    else
+      echo "Appearance: $mode (used the next time you switch to Vitro)"
+    fi
+    ;;
+  frost)
+    level="${2:-}"
+    frost_file="$state_dir/frost"
+    if [[ -z $level ]]; then
+      cat "$frost_file" 2>/dev/null || echo medium
+      exit 0
+    fi
+    if [[ ! $level =~ ^(off|light|medium|strong)$ ]]; then
+      echo "Frost must be off, light, medium or strong." >&2
+      exit 1
+    fi
+    mkdir -p "$state_dir"
+    printf '%s\n' "$level" >"$frost_file"
+    if vitro_active; then
+      hyprctl reload config-only >/dev/null
+    fi
+    echo "Frost: $level"
+    ;;
+  glass)
+    level="${2:-}"
+    if [[ -z $level ]]; then
+      current_level
+      exit 0
+    fi
+    if [[ ! $level =~ ^(off|subtle|frosted)$ ]]; then
+      echo "Glass level must be off, subtle or frosted." >&2
+      exit 1
+    fi
+    mkdir -p "$state_dir"
+    printf '%s\n' "$level" >"$glass_file"
+    if vitro_active; then
+      write_block "$level"
+      hyprctl reload config-only >/dev/null
+      echo "Glass: $level"
+    else
+      echo "Glass: $level (used the next time you switch to Vitro)"
+    fi
+    ;;
+  icons)
+    style_file="$state_dir/icon-style"
+    style="${2:-}"
+    if [[ -z $style ]]; then
+      cat "$style_file" 2>/dev/null || echo color
+      exit 0
+    fi
+    if [[ $style == off ]]; then
+      python3 -I "$theme_dir/bin/vitro-autoicons.py" --restore
+      omarchy icons set original >/dev/null
+      echo "Icons: original"
+      exit 0
+    fi
+    if [[ $style == on ]]; then
+      mkdir -p "$HOME/.config/omarchy/icons/vitro"
+      omarchy icons set vitro >/dev/null
+    elif [[ $style != refresh ]]; then
+      if [[ ! $style =~ ^(mono|color)$ ]]; then
+        echo "Icon style must be on, off, mono or color." >&2
+        exit 1
+      fi
+      mkdir -p "$state_dir"
+      printf '%s\n' "$style" >"$style_file"
+    fi
+    if [[ "$(omarchy-icons-current --id)" == vitro ]]; then
+      python3 -I "$theme_dir/bin/vitro-autoicons.py"
+      omarchy-theme-set-icons
+    else
+      echo "Saved. Turn the Vitro icons on with: vitro icons on"
+    fi
+    ;;
+  apply)
+    write_block "$(current_level)"
+    ;;
+  clear)
+    clear_block
+    ;;
+  -h | --help | "")
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac

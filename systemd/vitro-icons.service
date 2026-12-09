@@ -1,0 +1,9 @@
+[Unit]
+Description=Vitro: give new apps a Vitro icon
+
+[Service]
+Type=oneshot
+# Wait a moment so a package install has finished writing its icons.
+ExecStartPre=/usr/bin/sleep 5
+ExecStart=/bin/bash -c '[[ $(omarchy-icons-current --id) == vitro ]] || exec python3 -I %h/.config/omarchy/themes/vitro/bin/vitro-autoicons.py --restore; python3 -I %h/.config/omarchy/themes/vitro/bin/vitro-autoicons.py && omarchy-theme-set-icons'
+Nice=10

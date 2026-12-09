@@ -1,0 +1,32 @@
+# Vitro: the macOS dark appearance. Values are Apple's system colors (dark mode).
+mode = "dark"
+
+accent = "#0a84ff"
+selection = "#3f638b"
+muted = "#636366"
+
+background = "#1e1e1e"
+dark_background = "#161616"
+darker_background = "#0f0f0f"
+lighter_background = "#2c2c2e"
+
+foreground = "#f5f5f7"
+dark_foreground = "#8e8e93"
+light_foreground = "#c7c7cc"
+bright_foreground = "#ffffff"
+
+red = "#ff453a"
+yellow = "#ffd60a"
+orange = "#ff9f0a"
+green = "#32d74b"
+cyan = "#64d2ff"
+blue = "#0a84ff"
+magenta = "#bf5af2"
+brown = "#ac8e68"
+
+bright_red = "#ff6961"
+bright_yellow = "#ffd426"
+bright_green = "#31de4b"
+bright_cyan = "#70d7ff"
+bright_blue = "#409cff"
+bright_magenta = "#da8fff"

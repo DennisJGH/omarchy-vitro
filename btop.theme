@@ -1,0 +1,62 @@
+# Vitro: btop in the style of macOS Activity Monitor.
+# Quiet gray boxes, white text, Apple's blue selection, and color only where
+# it carries meaning.
+
+# Empty, so the terminal's own (see-through) background shows.
+theme[main_bg]=""
+theme[main_fg]="#f5f5f7"
+theme[title]="#f5f5f7"
+theme[hi_fg]="#0a84ff"
+
+# Selected row: solid system blue with white text, like a macOS table.
+theme[selected_bg]="#0a5fd1"
+theme[selected_fg]="#ffffff"
+
+theme[inactive_fg]="#636366"
+theme[graph_text]="#8e8e93"
+theme[meter_bg]="#2c2c2e"
+theme[proc_misc]="#8e8e93"
+
+# Every box gets the same thin separator gray.
+theme[cpu_box]="#3a3a3c"
+theme[mem_box]="#3a3a3c"
+theme[net_box]="#3a3a3c"
+theme[proc_box]="#3a3a3c"
+theme[div_line]="#2c2c2e"
+
+# Temperature keeps the familiar green, yellow, red.
+theme[temp_start]="#32d74b"
+theme[temp_mid]="#ffd60a"
+theme[temp_end]="#ff453a"
+
+# CPU: system blue into indigo into pink as load rises.
+theme[cpu_start]="#0a84ff"
+theme[cpu_mid]="#5e5ce6"
+theme[cpu_end]="#ff375f"
+
+# Memory and disk meters.
+theme[used_start]="#0a84ff"
+theme[used_mid]="#5e5ce6"
+theme[used_end]="#bf5af2"
+theme[available_start]="#32d74b"
+theme[available_mid]="#30d158"
+theme[available_end]="#66d4cf"
+theme[cached_start]="#64d2ff"
+theme[cached_mid]="#40c8e0"
+theme[cached_end]="#0a84ff"
+theme[free_start]="#48484a"
+theme[free_mid]="#636366"
+theme[free_end]="#8e8e93"
+
+# Network, as in Activity Monitor: received in blue, sent in pink-red.
+theme[download_start]="#0a5fd1"
+theme[download_mid]="#0a84ff"
+theme[download_end]="#64d2ff"
+theme[upload_start]="#a0234a"
+theme[upload_mid]="#ff375f"
+theme[upload_end]="#ff6482"
+
+# Process list: plain light text, turning orange for heavy users.
+theme[process_start]="#c7c7cc"
+theme[process_mid]="#f5f5f7"
+theme[process_end]="#ff9f0a"

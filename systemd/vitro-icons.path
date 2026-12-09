@@ -1,0 +1,10 @@
+[Unit]
+Description=Vitro: watch for newly installed apps
+
+[Path]
+PathChanged=/usr/share/applications
+PathChanged=%h/.local/share/applications
+PathChanged=/var/lib/flatpak/exports/share/applications
+
+[Install]
+WantedBy=default.target

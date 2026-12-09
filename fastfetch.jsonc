@@ -1,0 +1,20 @@
+// Vitro: fastfetch in the style of macOS "About This Mac".
+// Linked to ~/.config/fastfetch/config.jsonc while the Vitro theme is active.
+// The centered layout is drawn by bin/vitro-about, which reads its data from
+// fastfetch itself.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": { "type": "none" },
+  "display": {
+    "separator": "",
+    "key": { "type": "none" }
+  },
+  "modules": [
+    {
+      "type": "command",
+      "shell": "/bin/bash",
+      "text": "$HOME/.config/omarchy/themes/vitro/bin/vitro-about",
+      "format": "{result}"
+    }
+  ]
+}

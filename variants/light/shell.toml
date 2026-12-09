@@ -1,0 +1,224 @@
+# Vitro (light): macOS-style shell surfaces in the light appearance. Based on Omarchy's generated shell.toml.
+# Omarchy shell surfaces. Colors derive from colors.toml; sizes and the
+# typographic scale come from the keys below. Themes can ship
+# themes/<name>/shell.toml to replace this generated file.
+
+[bar]
+# A clear menu bar, like macOS 26 and later. The bar background itself is set
+# to "none" in shell.json; these colors apply if you switch it to glassy/opaque.
+background       = "#f6f6f8"
+background-alpha = 0.55
+text             = "#1d1d1f"
+active           = "#ff3b30"
+# macOS menu bar: 13 px text in a bar tall enough for the notch pill.
+scale-with-font  = false
+size-horizontal  = 30
+size-vertical    = 32
+icon-font        = 15
+icon-size        = 14
+
+[hyprland]
+# macOS has no colored focus ring around windows; surfaces use a faint
+# light hairline instead.
+active-border            = "rgba(0000001f)"
+active-border-foreground = "rgba(00000017)"
+
+[controls]
+# Shared state tokens for interactive control chrome (buttons, dropdowns,
+# tab strips, etc).
+
+# Normal: idle control chrome. Border widths accept one CSS-style scalar/list:
+# N, "Y X", "T X B", or "T R B L". Per-side keys like
+# normal-border-width-left override the list. Each *-border accepts either a
+# solid color or a Hyprland-style gradient, e.g. "rgba(...) rgba(...) 45deg".
+normal-color        = "#1d1d1f"
+normal-fill-alpha   = 0.04
+normal-border       = "#1d1d1f"
+normal-border-width = 1
+normal-border-alpha = 0.4
+
+# Hover-cursor: mouse hover and the panel keyboard cursor.
+hover-cursor-color        = "#1d1d1f"
+hover-cursor-fill-alpha   = 0.08
+hover-cursor-border       = "#1d1d1f"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.25
+
+# Focus: Qt activeFocus. Mirror the hover-cursor values by default so
+# mouse hover, keyboard cursor, and tab focus all read as the same state
+# — themes that want focus to stand out override these four lines.
+focus-color        = "#1d1d1f"
+focus-fill-alpha   = 0.08
+focus-border       = "#1d1d1f"
+focus-border-width = 1
+focus-border-alpha = 0.25
+
+# Selected: persistent chosen/current state.
+selected-color        = "#1d1d1f"
+selected-fill-alpha   = 0.18
+selected-border       = "#1d1d1f"
+selected-border-width = 0
+selected-border-alpha = 1.0
+
+# Momentary fills.
+pressed-fill-alpha   = 0.22
+selection-fill-alpha = 0.35
+
+[spacing]
+# `scale` multiplies shared margins, gaps, padding, controls, and panel
+# dimensions; components keep their proportions. With scale-with-font
+# enabled, those dimensions grow/shrink with [font] base-size too. Per-token
+# overrides (in px) below pin individual values without affecting the rest
+# of the scale. Uncomment any to tune a specific surface.
+scale = 1.0
+scale-with-font = true
+# xxs                       = 2
+# xs                        = 3
+# sm                        = 4
+# md                        = 6
+# lg                        = 8
+# xl                        = 10
+# xxl                       = 12
+# xxxl                      = 14
+# huge                      = 18
+# control-gap               = 8
+# control-padding-x         = 10
+# control-padding-y         = 6
+# input-padding-y           = 7
+# control-height            = 28
+# popup-row-height          = 28
+# row-gap                   = 8
+# row-padding-x             = 12
+# label-gap                 = 4
+# panel-gap                 = 14
+# panel-padding             = 18
+# popup-padding             = 14
+# dropdown-width            = 240
+# searchable-dropdown-width = 260
+# number-field-width        = 120
+# searchable-popup-min-height = 220
+
+[font]
+# base-size is the rem root for the type scale. Every Style.font.<token>
+# derives from it (e.g. body = base, subtitle ≈ base * 1.083,
+# heading ≈ base * 1.333). The shell only floors this at 1px; increase it
+# as much as you want.
+base-size = 13
+# Per-token overrides, in px. Uncomment any to pin a specific size without
+# affecting the rest of the scale. Useful for stylistic emphasis (a
+# minimalist theme that wants a bigger heading without scaling everything).
+# caption       = 10
+# body-small    = 11
+# body          = 12
+# subtitle      = 13
+# title         = 14
+# heading       = 16
+# display       = 24
+# display-large = 28
+# icon-small    = 11
+# icon          = 14
+# icon-large    = 18
+
+[popups]
+# Bar flyouts look like macOS menus: a light see-through material that
+# Hyprland blurs (see hyprland.lua), with a hairline edge.
+background       = "#f6f6f8"
+background-alpha = 0.80
+text             = "#1d1d1f"
+border           = "#000000"
+border-alpha     = 0.12
+border-width     = 1
+
+[tooltip]
+background       = "#ffffff"
+background-alpha = 0.98
+text             = "#1d1d1f"
+border           = "#000000"
+border-alpha     = 0.12
+
+[notifications]
+background       = "#f6f6f8"
+background-alpha = 0.82
+text             = "#1d1d1f"
+border           = "#000000"
+border-alpha     = 0.12
+border-width     = 1
+countdown        = "#007aff"
+
+[launcher]
+# Raycast-style selection: a soft gray fill, text stays dark.
+background                = "#f6f6f8"
+background-alpha          = 0.80
+text                      = "#1d1d1f"
+border                    = "#000000"
+border-alpha              = 0.12
+scrim                     = "#000000"
+scrim-alpha               = 0.0
+selected-background       = "#000000"
+selected-background-alpha = 0.07
+selected-text             = "#1d1d1f"
+selected-border           = "#000000"
+selected-border-alpha     = 0.0
+
+[menu]
+# Raycast-style selection: a soft gray fill, text stays dark.
+background                = "#f6f6f8"
+background-alpha          = 0.80
+text                      = "#1d1d1f"
+border                    = "#000000"
+border-alpha              = 0.12
+scrim                     = "#000000"
+scrim-alpha               = 0.0
+selected-background       = "#000000"
+selected-background-alpha = 0.07
+selected-text             = "#1d1d1f"
+selected-border           = "#000000"
+selected-border-alpha     = 0.0
+
+[polkit]
+# Polkit authentication prompt (sudo/password dialogs). scrim is the
+# darkening layer behind the card; background is the card itself.
+# text-error tints the lock icon, password text, and placeholder when
+# authentication fails. border-alpha applies to both border and
+# border-error (the two states are mutually exclusive in time).
+background       = "#f6f6f8"
+background-alpha = 1.0
+text             = "#1d1d1f"
+text-error       = "#ff3b30"
+border           = "hyprland.active-border"
+border-error     = "#ff3b30"
+border-alpha     = 1.0
+scrim            = "#f5f5f7"
+scrim-alpha      = 0.5
+# accent is the lock-icon glyph color + text-selection tint.
+accent           = "#007aff"
+
+[lock]
+# Lock screen password input. background/background-alpha control the
+# centered input field card; border/border-active/border-error cycle
+# through idle, typing/authenticating, and wrong-password states.
+# border-alpha applies to all three border states (they are mutually
+# exclusive in time).
+background       = "#f6f6f8"
+background-alpha = 0.8
+text             = "#1d1d1f"
+placeholder      = "#6e6e73"
+text-error       = "#ff3b30"
+border           = "hyprland.active-border"
+border-active    = "hyprland.active-border"
+border-error     = "#ff3b30"
+border-alpha     = 1.0
+# selection is the text-selection tint inside the input field.
+selection        = "#007aff"
+selection-alpha  = 0.45
+
+[image-picker]
+# Carousel-style picker shown directly over the desktop, with no card
+# surface or backdrop wash. Per-slice dim overlays and text outlines
+# track the foundational background color directly.
+# unselected-border-alpha softens carousel slices that aren't selected.
+text                    = "#1d1d1f"
+selected-border         = "#007aff"
+selected-border-alpha   = 1.0
+unselected-border       = "#1d1d1f"
+unselected-border-alpha = 0.28
