@@ -2,7 +2,7 @@
 # Install the Vitro theme for Omarchy. Run it again to update.
 #
 #   ./install.sh             Theme, `vitro` command, hooks, menu rows, icon service
-#   ./install.sh --plugins   The same, plus the Vitro dock, launcher and alerts
+#   ./install.sh --plugins   The same, plus the Vitro dock, launcher, alerts and pill popups
 
 set -euo pipefail
 
@@ -92,6 +92,7 @@ if $with_plugins; then
   command -v jq >/dev/null || fail "the plugins need jq. Install it with: omarchy pkg add jq"
   install_plugin dock
   install_plugin menu
+  install_plugin osd
   # The app grid needs Omarchy's app library, which only "menu" plugins receive.
   manifest="$cfg/plugins/${USER:-$(id -un)}.dock/manifest.json"
   jq 'if (.kinds | index("menu")) then . else .kinds += ["menu"] end | .entryPoints.menu = "Library.qml"' \

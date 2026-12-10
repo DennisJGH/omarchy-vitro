@@ -18,9 +18,9 @@ macOS-style look and keeps Omarchy's tiling as it is.
 - **About screen:** `fastfetch` shows a centered summary with the Omarchy logo.
 - **Terminal prompts:** Omarchy's terminal questions, like "Continue with
   update?", use a blue default button and a grey second button.
-- **Optional dock, launcher and alerts:** a dock with a glass platter, a
-  launcher in the style of Raycast, and a rounded alert for every confirmation
-  pop-up.
+- **Optional dock, launcher, alerts and popups:** a dock with a glass platter,
+  a launcher in the style of Raycast, a rounded alert for every confirmation
+  pop-up, and pill-shaped volume and brightness popups.
 
 ## Requirements
 
@@ -78,11 +78,13 @@ For a clear bar like in the preview, run:
 omarchy bar background none
 ```
 
-## Dock and launcher
+## Dock, launcher and popups
 
-`./install.sh --plugins` makes your own copy of Omarchy's dock and menu plugins
-with `omarchy plugin clone` and puts the Vitro versions of the files into them.
-The copies are named `<your-user>.dock` and `<your-user>.menu`.
+`./install.sh --plugins` makes your own copy of Omarchy's dock, menu and
+on-screen display (OSD, the volume and brightness popup) plugins with
+`omarchy plugin clone`, and puts the Vitro versions of the files into them.
+The copies are named `<your-user>.dock`, `<your-user>.menu` and
+`<your-user>.osd`.
 
 The Vitro files are based on the plugins in Omarchy 4.6.0. A later Omarchy
 version can change these plugins. If the dock or the launcher stops working
@@ -92,6 +94,7 @@ again:
 ```bash
 omarchy plugin remove "$USER.dock"
 omarchy plugin remove "$USER.menu"
+omarchy plugin remove "$USER.osd"
 ```
 
 ## Alerts

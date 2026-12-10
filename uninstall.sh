@@ -1,6 +1,6 @@
 #!/bin/bash
 # Remove the Vitro theme and everything install.sh added.
-# The dock and launcher plugins stay. Remove them with `omarchy plugin remove`.
+# The dock, launcher and popup plugins stay. Remove them with `omarchy plugin remove`.
 
 set -euo pipefail
 
