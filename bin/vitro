@@ -123,7 +123,7 @@ case "${1:-}" in
       bg=$(readlink -f "$bg_link" 2>/dev/null || true)
       [[ -f $bg ]] && basename "$bg" >"$state_dir/background-$old"
     fi
-    for f in colors.toml shell.toml btop.theme; do
+    for f in colors.toml shell.toml btop.theme gum_env.lua; do
       cp "$theme_dir/variants/$mode/$f" "$theme_dir/$f"
     done
     printf '%s\n' "$mode" >"$state_dir/appearance"

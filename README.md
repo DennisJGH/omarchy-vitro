@@ -16,6 +16,8 @@ macOS-style look and keeps Omarchy's tiling as it is.
 - **App icons:** every app keeps its own icon and colors, cut to one shared
   rounded shape. A newly installed app gets its icon automatically.
 - **About screen:** `fastfetch` shows a centered summary with the Omarchy logo.
+- **Terminal prompts:** Omarchy's terminal questions, like "Continue with
+  update?", use a blue default button and a grey second button.
 - **Optional dock, launcher and alerts:** a dock with a glass platter, a
   launcher in the style of Raycast, and a rounded alert for every confirmation
   pop-up.

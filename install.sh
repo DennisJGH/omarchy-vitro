@@ -10,7 +10,7 @@ repo=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 cfg="$HOME/.config/omarchy"
 theme="$cfg/themes/vitro"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/vitro"
-theme_items=(backgrounds bin sources systemd variants btop.theme colors.toml fastfetch.jsonc hyprland.lua preview.png shell.toml vitro-hook.sh)
+theme_items=(backgrounds bin sources systemd variants btop.theme colors.toml fastfetch.jsonc gum_env.lua hyprland.lua preview.png shell.toml vitro-hook.sh)
 
 fail() {
   echo "install.sh: $*" >&2
@@ -52,7 +52,7 @@ done
 appearance=""
 [[ -r $state/appearance ]] && read -r appearance <"$state/appearance" || true
 if [[ $appearance == light ]]; then
-  cp "$theme"/variants/light/{colors.toml,shell.toml,btop.theme} "$theme/"
+  cp "$theme"/variants/light/{colors.toml,shell.toml,btop.theme,gum_env.lua} "$theme/"
 fi
 
 # --- commands and hooks --------------------------------------------------------
