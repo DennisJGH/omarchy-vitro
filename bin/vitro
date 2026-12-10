@@ -21,6 +21,10 @@
 #   vitro icons refresh         Rebuild the icons now (after a theme or app change)
 #   vitro dialogs on            Vitro's alert for every confirmation pop-up
 #   vitro dialogs off           Omarchy's own confirmation pop-up again
+#   vitro pills                 Show if terminal prompts use pill buttons
+#   vitro pills on              Pill buttons and round boxes in terminal prompts,
+#                               like the update question (asks for your password)
+#   vitro pills off             Omarchy's square terminal prompts again
 
 set -euo pipefail
 
@@ -31,7 +35,7 @@ begin="# >>> vitro glass (written by vitro, do not edit this block)"
 end="# <<< vitro glass"
 
 usage() {
-  sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,/^$/p' "$0" | sed '/^$/d; s/^# \{0,1\}//'
 }
 
 current_level() {
@@ -209,6 +213,37 @@ case "${1:-}" in
     ;;
   dialogs)
     exec "$theme_dir/bin/vitro-dialogs" "${@:2}"
+    ;;
+  pills)
+    link=/usr/local/bin/gum
+    target="$theme_dir/bin/vitro-gum"
+    # A copy, not a link: if the theme folder goes away, the wrapper still runs
+    # the real gum instead of breaking every prompt.
+    ours() { [[ -f $link ]] && grep -q "Vitro's gum wrapper" "$link"; }
+    case "${2:-}" in
+      "")
+        ours && echo on || echo off
+        ;;
+      on)
+        if [[ -e $link || -L $link ]] && ! ours; then
+          echo "$link already exists and is not Vitro's. Remove it first." >&2
+          exit 1
+        fi
+        # Omarchy runs its prompts with the session PATH, where /usr/local/bin
+        # comes before /usr/bin. The wrapper runs the real gum for everything
+        # except the Vitro look, and only while Vitro is the current theme.
+        cmp -s "$target" "$link" || sudo install -m 755 "$target" "$link"
+        echo "Pill buttons: on"
+        ;;
+      off)
+        ! ours || sudo rm -f "$link"
+        echo "Pill buttons: off"
+        ;;
+      *)
+        usage >&2
+        exit 1
+        ;;
+    esac
     ;;
   apply)
     write_block "$(current_level)"

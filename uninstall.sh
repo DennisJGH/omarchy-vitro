@@ -24,6 +24,7 @@ systemctl --user daemon-reload
 
 if [[ -x $theme/bin/vitro ]]; then
   "$theme/bin/vitro-dialogs" off >/dev/null || true
+  [[ "$("$theme/bin/vitro" pills)" == off ]] || "$theme/bin/vitro" pills off || true
   "$theme/bin/vitro" clear || true
   python3 -I "$theme/bin/vitro-autoicons.py" --restore >/dev/null 2>&1 || true
 fi

@@ -1,0 +1,42 @@
+#!/bin/bash
+# Vitro's gum wrapper, copied to /usr/local/bin/gum by `vitro pills on`.
+#
+# While the Vitro theme is active, Omarchy's terminal prompts look like macOS:
+#   - gum confirm draws pill-shaped buttons (vitro-gum-confirm.py)
+#   - gum style draws boxes with round corners instead of square ones
+# Under every other theme, and for every other gum command, it runs the real
+# gum unchanged.
+
+real=/usr/bin/gum
+theme_dir="$HOME/.config/omarchy/themes/vitro"
+theme=""
+[[ -r $HOME/.local/state/omarchy/current/theme.name ]] && read -r theme <"$HOME/.local/state/omarchy/current/theme.name"
+
+if [[ $theme != vitro || ! -d $theme_dir ]]; then
+  exec "$real" "$@"
+fi
+
+case "${1:-}" in
+  confirm)
+    shift
+    exec python3 -I "$theme_dir/bin/vitro-gum-confirm.py" "$@"
+    ;;
+  style)
+    args=()
+    while (($#)); do
+      case $1 in
+        --border)
+          args+=("$1")
+          shift
+          [[ ${1:-} == normal || ${1:-} == thick ]] && args+=(rounded) || args+=("${1:-}")
+          ;;
+        --border=normal | --border=thick) args+=(--border=rounded) ;;
+        *) args+=("$1") ;;
+      esac
+      shift
+    done
+    exec "$real" "${args[@]}"
+    ;;
+esac
+
+exec "$real" "$@"

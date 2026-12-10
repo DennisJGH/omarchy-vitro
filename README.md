@@ -21,6 +21,7 @@ macOS-style look and keeps Omarchy's tiling as it is.
 - **Optional dock, launcher, alerts and popups:** a dock with a glass platter,
   a launcher in the style of Raycast, a rounded alert for every confirmation
   pop-up, and pill-shaped volume and brightness popups.
+- **Optional pill buttons in the terminal:** see `vitro pills` below.
 
 ## Requirements
 
@@ -69,6 +70,7 @@ Open the Omarchy menu and go to **Style > Vitro**, or use the `vitro` command:
 | `vitro icons on` or `off` | Turns the Vitro app icons on or off |
 | `vitro icons color` or `mono` | Keeps each app's colors, or draws all icons in one color |
 | `vitro dialogs on` or `off` | Uses Vitro's alert, or Omarchy's own pop-up, when a plugin asks you to confirm |
+| `vitro pills on` or `off` | Pill buttons and round boxes in Omarchy's terminal prompts, or Omarchy's square ones |
 
 Each command without a value prints the current setting.
 
@@ -96,6 +98,23 @@ omarchy plugin remove "$USER.dock"
 omarchy plugin remove "$USER.menu"
 omarchy plugin remove "$USER.osd"
 ```
+
+## Pill buttons in the terminal
+
+A terminal draws every character as a rectangle, so `gum`, the tool behind
+Omarchy's terminal prompts, can only draw square buttons. `vitro pills on`
+copies a small wrapper to `/usr/local/bin/gum`. While Vitro is the current
+theme, the wrapper does two things:
+
+- `gum confirm` gets a half-circle character from the Nerd Font on each end of
+  a button, so the button looks like a pill.
+- `gum style` draws boxes with round corners.
+
+The keys and exit codes stay the same as in `gum`. For every other theme and
+every other `gum` command, the wrapper runs the real `gum` unchanged. Omarchy
+starts these prompts outside your shell, so the wrapper must be in
+`/usr/local/bin`. That is why `vitro pills on` and `off` ask for your password.
+It needs a Nerd Font as the terminal font, which is Omarchy's default.
 
 ## Alerts
 
@@ -125,6 +144,9 @@ not fall behind. `vitro dialogs off` removes the copies.
 - `~/.config/omarchy/hooks/post-update.d/vitro-dialogs.hook`: makes the alert
   copies again after an Omarchy update. It does nothing while the alerts are
   off.
+
+`vitro pills on` is the only command that writes outside your home folder: it
+adds the file `/usr/local/bin/gum`. `vitro pills off` removes it.
 
 With `--plugins`, it also adds plugin copies named `<your-user>.<plugin>` in
 `~/.config/omarchy/plugins/`.
